@@ -1,0 +1,26 @@
+{
+  "name": "@revydrive/core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./testing/landedClaim": "./testing/landedClaim.ts",
+    "./testing/sourceGuards": "./testing/sourceGuards.ts",
+    "./testing/timeoutLadder": "./testing/timeoutLadder.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "bash ../../scripts/vitest-run.sh",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "2.1.9",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

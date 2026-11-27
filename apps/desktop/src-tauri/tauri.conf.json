@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "REVYDrive",
+  "version": "0.154.0",
+  "identifier": "ai.revytech.revydrive",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "title": "REVYDrive",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 600,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://localhost:3001 ws://localhost:3001 https://storage.googleapis.com https://*.storage.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src http://localhost:* http://127.0.0.1:*"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["revydrive", "sparkle"]
+      }
+    },
+    "updater": {
+      "endpoints": [
+        "https://github.com/try-sparkle/sparkle/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE3NTA1ODk5QTQ4NDM0RTYKUldUbU5JU2ttVmhRRjRwZ3MzZlpRRUhzTHFsWkk3dzhMY253UkxzUWQzTGEwa3VOeTZOMWMwVnMK"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": ["dmg", "app"],
+    "resources": [
+      "resources/worktree-guard.mjs",
+      "resources/sparkle-hook.mjs",
+      "resources/mcp-orchestrator-server.js",
+      "resources/mcp-control-server.js",
+      "resources/roborev/post-commit",
+      "resources/roborev/post-rewrite",
+      "resources/humanebench/humanebench_evaluator.ts",
+      "resources/humanebench/rubric_v3.md",
+      "resources/humanebench/principles.ts",
+      "resources/humanebench/LICENSE-Apache-2.0.txt",
+      "resources/humanebench/PROVENANCE.md"
+    ],
+    "icon": ["icons/icon.icns", "icons/icon.ico", "icons/icon.png"],
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-",
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.plist",
+      "infoPlist": "Info.plist"
+    }
+  }
+}

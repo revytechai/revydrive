@@ -1,0 +1,588 @@
+/* Self-hosted app fonts, bundled as woff2 assets under ./fonts and referenced with
+   font-display: swap so first paint never blocks on the network and text renders offline.
+   Replaces the former render-blocking Google Fonts @import (two external round-trips to
+   fonts.googleapis.com / gstatic.com before first paint). These are the same VARIABLE woff2
+   files Google serves — one per family+subset spanning the whole weight axis — so a single
+   @font-face with a font-weight RANGE covers every weight the UI uses (IBM Plex Sans 400–700,
+   Source Code Pro 400–500). Only the latin + latin-ext subsets are shipped (Latin-script UI). */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/ibmplexsans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/ibmplexsans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("./fonts/sourcecodepro-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("./fonts/sourcecodepro-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Theme color variables — a static mirror of THEME_HEX (apps/desktop/src/theme/colors.ts).
+   THEME_HEX is canonical; an equality test (theme/cssMirror.test.ts) fails CI if these drift.
+   `:root` is the dark default; `:root[data-theme="light"]` overrides for light. Static CSS
+   (not JS) so flipping <html data-theme> re-themes with no FOUC and no re-render. */
+:root {
+  --c-input-surface: #0c1728;
+  --c-dialog-surface: #0d1b31;
+  --c-dialog-nav: #091426;
+  --c-dialog-edge: #2a4d7c;
+  --c-input-edge: #26456f;
+  --k-scrim: rgba(2, 8, 18, 0.6);
+  --k-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --c-term-hairline: #1a2f4d;
+  --c-forest: #030913;
+  --c-deep-forest: #091426;
+  --c-concierge-surface: #0d1b31;
+  --c-concierge-surface-lifted: #0f1e37;
+  --c-bar-surface: #101f39;
+  --c-concierge-muted: #8ba3c8;
+  --c-muted: #8ba3c8;
+  --c-agent-idle: #8ba3c8;
+  --c-cream: #dce8fc;
+  /* Same value as --c-cream on purpose. A separate token so a row that re-inks its
+     subtree can move prose without moving a clickable pill's label. See C.pillInk. */
+  --c-pill-ink: #dce8fc;
+  --c-hairline: #24406a;
+  --c-pill-fill: #21395c;
+  --c-chat-bubble: #14294a;
+  --c-chat-bubble-active: #172b4b;
+  --c-chat-bubble-sent: #000000;
+  --c-accent-ink: #5c96ff;
+  --c-gold-ink: #5c96ff;
+  --c-teal-ink: #5c96ff;
+  --c-gold-hot-ink: #5c96ff;
+  --c-gold-fill: #5c96ff;
+  --c-on-gold-fill: #04101f;
+  --c-success-ink: #34c759;
+  --c-danger-ink: #f4968f;
+  --c-amber-ink: #ecb968;
+  --c-mixed-ink: #ecb968;
+  --c-violet-ink: #a185f5;
+  --c-questions-ink: #7dd3fc;
+  --c-epic-card-fill: #1d3362;
+  --c-epic-pill-fill: #e0982f;
+  --c-on-epic-pill-fill: #0a1a3f;
+  --c-type-pill-fill: #7690b9;
+  --c-on-type-pill-fill: #04101f;
+}
+:root[data-theme="light"] {
+  --c-input-surface: #ffffff;
+  --c-dialog-surface: #ffffff;
+  --c-dialog-nav: #f2f6fd;
+  --c-dialog-edge: #c3d1e6;
+  --c-input-edge: #c3d1e6;
+  --k-scrim: rgba(10, 27, 51, 0.28);
+  --k-shadow: 0 18px 44px rgba(10, 27, 51, 0.16);
+  --c-term-hairline: #c0cfe4;
+  --c-forest: #d9e3f3;
+  --c-deep-forest: #f2f6fd;
+  --c-concierge-surface: #ffffff;
+  --c-concierge-surface-lifted: #ffffff;
+  --c-bar-surface: #f7fafe;
+  --c-concierge-muted: #4f6284;
+  --c-muted: #4f6284;
+  --c-agent-idle: #4f6284;
+  --c-cream: #0a1b33;
+  --c-pill-ink: #0a1b33;
+  --c-hairline: #c3d1e6;
+  --c-pill-fill: #cbd8ea;
+  --c-chat-bubble: #e8f0fd;
+  --c-chat-bubble-active: #e4ecfa;
+  /* Not a typo and not a missed override — the sent card is the same black in both themes.
+     See CHAT_SENT_BUBBLE in theme/colors.ts for why, and for what its inks do about it. */
+  --c-chat-bubble-sent: #000000;
+  --c-accent-ink: #1550cf;
+  --c-gold-ink: #1550cf;
+  --c-teal-ink: #1550cf;
+  --c-gold-hot-ink: #1550cf;
+  --c-gold-fill: #1550cf;
+  --c-on-gold-fill: #ffffff;
+  --c-success-ink: #0d5326;
+  --c-danger-ink: #8f1d16;
+  --c-amber-ink: #664200;
+  --c-mixed-ink: #ab4e07;
+  --c-violet-ink: #5636b8;
+  --c-questions-ink: #075985;
+  --c-epic-card-fill: #dce0ff;
+  --c-epic-pill-fill: #664200;
+  --c-on-epic-pill-fill: #ffffff;
+  --c-type-pill-fill: #546b8e;
+  --c-on-type-pill-fill: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  /* token: forest (app background) / cream (primary text) — themed via CSS vars */
+  background: var(--c-forest);
+  color: var(--c-cream);
+  /* THE SYSTEM FACE, per the approved Blueprint spec (PRD/sparkle/ui-directions/index.html,
+     `--k-ui`). This was "IBM Plex Sans", with the concierge column additionally rendering in
+     Verdana — and a humanist webfont plus Verdana against `system-ui` is most of why the running
+     app read as a different product from the design it was built to. The @font-face declarations
+     above still ship IBM Plex for anything that asks for it by name; nothing does any more. */
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* "working" status dot pulse */
+@keyframes sparkle-pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.sparkle-pulse {
+  animation: sparkle-pulse 1.1s ease-in-out infinite;
+}
+
+/* "Improve Sparkle" row progress bar — an indeterminate "building" sweep shown while the agent is
+   actively working. The Sparkle improvement agent has no Uncommitted→Merged tracker (it issues PRs
+   and, for most users, never merges to main itself), so its bar conveys ongoing work via a partial
+   fill that sweeps left→right and repeats, rather than a determinate stage fraction. */
+@keyframes sparkle-build {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+.sparkle-build {
+  animation: sparkle-build 1.25s ease-in-out infinite;
+}
+
+/* agent row hover-expand (AgentSidebar) — the row slides out to the right over the terminal,
+   revealing the full name + path. clip-path reveals left→right so it reads as "sliding out". */
+@keyframes -slide {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Sparkle voice-orb cloud drift (LogoWaveform.tsx). Three colored blobs orbit the
+   center on different periods/phases so their blend wanders like slow clouds instead of
+   sitting in a fixed corner. The orbits are small and centered, so averaged over time the
+   glow is even on all sides of the mic. The container's opacity/scale (audio energy) is
+   driven separately by the rAF loop — these keyframes only move the blobs, never fade them,
+   so when the loop pins the container to opacity 0 in silence there is no glow at all. */
+@keyframes -drift-a {
+  0% {
+    transform: translate(-16%, -12%) scale(1);
+  }
+  33% {
+    transform: translate(14%, -16%) scale(1.1);
+  }
+  66% {
+    transform: translate(15%, 13%) scale(0.95);
+  }
+  100% {
+    transform: translate(-16%, -12%) scale(1);
+  }
+}
+@keyframes -drift-b {
+  0% {
+    transform: translate(15%, 13%) scale(1.06);
+  }
+  33% {
+    transform: translate(-14%, 12%) scale(0.94);
+  }
+  66% {
+    transform: translate(-12%, -14%) scale(1.12);
+  }
+  100% {
+    transform: translate(15%, 13%) scale(1.06);
+  }
+}
+@keyframes -drift-c {
+  0% {
+    transform: translate(2%, -15%) scale(0.9);
+  }
+  50% {
+    transform: translate(-3%, 15%) scale(1.14);
+  }
+  100% {
+    transform: translate(2%, -15%) scale(0.9);
+  }
+}
+/* Respect motion sensitivity: hold the blobs still (the orb still fades/swells with audio
+   via the rAF loop, which is intensity, not perpetual motion). */
+@media (prefers-reduced-motion: reduce) {
+  [style*="-drift"] {
+    animation: none !important;
+  }
+}
+
+/* styled hover tooltip (Tooltip.tsx) — fade + slight rise */
+@keyframes sparkle-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* xterm fills its pane */
+.xterm,
+.xterm .xterm-viewport {
+  height: 100%;
+}
+.xterm-viewport::-webkit-scrollbar {
+  width: 10px;
+}
+.xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--c-chat-bubble); /* token: CHAT_USER_BUBBLE */
+  /* 3px = RADIUS.sm. It was 5px, which on a 10px-wide track is a fully-round capsule — the one
+     shape the approved direction never draws (its only round corner in the whole page is `50%` on
+     a 7px status dot). A drawn thumb is the point: structure is drawn, not filled. */
+  border-radius: 3px;
+}
+
+/* ── THE CHAT TRANSCRIPT SCROLLBAR — CLASSIC, NOT THE macOS OVERLAY ─────────────────────────────
+   The concierge transcript scrolled correctly and always had; what it had no way to show was a
+   bar you can SEE and GRAB. Declaring no `::-webkit-scrollbar` style at all inherits the macOS
+   WKWebView default, which is an OVERLAY scrollbar: it paints only during an active scroll
+   gesture and then fades to nothing. `.xterm-viewport` above was the ONE element in this app that
+   opted out, which is the entire reason the terminal showed a bar and the chat pane did not.
+   Declaring an explicit width is what converts it into a classic, always-present, space-occupying
+   scrollbar (bead sparkle-nheu8 — asked for repeatedly).
+
+   HUNG OFF `data-concierge-scroller`, the app-wide marker BOTH transcripts already carry
+   (ConciergeThread and MountedAgentThread — `threadScrollerMarker.test.tsx` asserts it on both,
+   and now also asserts that THIS selector matches them). Neither scroller has a className, so a
+   selector is the only reach a stylesheet has to them, and a pseudo-element has no inline form.
+
+   TRACK IS `transparent`, DELIBERATELY, AND THAT IS NOT A MISSING TOKEN. Left unstyled the UA
+   paints its own track, which on these planes reads as a pale stripe down the column. No token
+   can be right here either: ConciergeColumn repaints its plane from `data-wired`
+   (conciergeSurfaceLifted at rest, the TERMINAL's colour when wired), and MountedAgentThread sits
+   on a plane of its own — so any fixed colour is wrong in at least one state, in at least one
+   theme. `transparent` is correct in all of them and needs no mirror entry.
+
+   THUMB IS `pillFill`, NOT `chatBubble` — the token whose documented job this is. colors.ts holds
+   `hairline`/`pillFill`/`goldFill` to the floor for "a chrome SHAPE against the surface it is
+   drawn on … the bar is separation, not readability", which is exactly a 10px thumb. `chatBubble`
+   is a ROW FILL sitting deliberately near its ground (a shallow hover ramp), and measured against
+   these planes it lands at 1.19 dark / 1.15 light — a bar the founder still could not see, in
+   both themes. `pillFill` measures 1.48 / 1.44, the same band as the macOS thumb itself. */
+[data-concierge-scroller="yes"]::-webkit-scrollbar {
+  width: 10px;
+}
+[data-concierge-scroller="yes"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-concierge-scroller="yes"]::-webkit-scrollbar-thumb {
+  background: var(--c-pill-fill); /* token: C.pillFill */
+  /* 3px = RADIUS.sm, for the reason stated on the xterm thumb above: 5px on a 10px track is a
+     fully-round capsule, and this direction draws no capsules. */
+  border-radius: 3px;
+}
+
+/* ── THE RAIL REPLACES THE BAR ─────────────────────────────────────────────────────────────────
+   The founder, 2026-08-22: *"I want the slider bar to replace the scroll bar... there shouldn't be
+   a scroll bar. There should only be the slider."* So the transcript that CARRIES the scrubber rail
+   gets no scrollbar chrome at all.
+
+   THIS SUPERSEDES THE BLOCK ABOVE FOR THAT ONE SCROLLER, AND ONLY THAT ONE. Bead sparkle-nheu8
+   asked repeatedly for a classic, always-visible bar and the rule above is what delivered it — it
+   still governs `MountedAgentThread`, which has no rail and would otherwise be left with the macOS
+   overlay bar that started that whole bead. Hung off a SEPARATE marker rather than narrowing the
+   existing one, because `data-concierge-scroller` is the handle ComposeBox measures its drag
+   ceiling against and both threads must keep carrying it (threadScrollerMarker.test.tsx).
+
+   IT REMOVES THE BAR, NOT THE SCROLLING. `overflow-y: auto` is untouched, so wheel, trackpad,
+   keyboard paging, `scrollIntoView` and the auto-follow all behave exactly as they did — he is
+   removing the bar, not the ability to scroll. Both spellings are needed: `scrollbar-width` is the
+   standard (and Firefox's only), `::-webkit-scrollbar` is what WKWebView reads. Source order is
+   what makes this win over the 10px rule above — the two selectors have identical specificity, so
+   this block MUST stay below it. */
+[data-rail-scrolled="yes"] {
+  scrollbar-width: none;
+}
+[data-rail-scrolled="yes"]::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ── THE SCRUBBER'S SCOPE MENU ─────────────────────────────────────────────────────────────────
+   His complaint: *"after I select it, it still has a little, like, select outline around it. It
+   shouldn't have that."* That is the macOS WebKit UA focus ring on the `<select>`, which persists
+   because the control keeps DOM focus after the picker closes. Nothing in this repo overrode it.
+
+   The select is rendered INVISIBLE (opacity 0) on top of a chip we draw ourselves — see
+   `ThreadScrubber`'s `ScopeMenu` for why, which is that the founder also asked for a chevron the
+   native control cannot be made to position. So the UA ring is gone by construction and this rule
+   only has to say what replaces it.
+
+   THE RING IS NOT DROPPED, IT MOVES. Dropping it outright would leave a keyboard-reachable control
+   invisible when focused — the exact tradeoff `.nudge-card-quiet` above argues about, and the wrong
+   side of it. `:focus-visible` is the whole point: the browser raises it for keyboard focus and NOT
+   for the click that opened the picker, which is precisely the distinction the complaint is about.
+   Here rather than inline because an inline style cannot express a pseudo-class, and the `+`
+   combinator needs the chip to be the select's next sibling (it is). */
+.scrubber-scope-select {
+  outline: none;
+}
+.scrubber-scope-select:focus-visible + .scrubber-scope-chip {
+  outline: 1px solid var(--c-accent-ink);
+  outline-offset: 1px;
+}
+
+/* Think composer: the textarea is transparent-text over a mention-highlight overlay. Hide its
+   scrollbar so a scrollbar's width can never narrow the text and drift it out from under the
+   overlay (which has no scrollbar). Scroll position is mirrored to the overlay in JS. */
+.think-composer-input {
+  scrollbar-width: none; /* Firefox */
+}
+.think-composer-input::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════
+   THE COCKPIT — layout and the cable's visual consequences.
+
+   Every rule below is keyed off `data-pairs` / `data-wired` / `data-side` on the shell root and the
+   pairs. That is the point, and it is MAPPING.md's instruction verbatim: *"`data-wired` is the whole
+   connection feature. One value, and every visual consequence follows from CSS — the receding pair,
+   the row bleed, the flood, the trace. Do not implement it as scattered component state."* The React
+   side writes ONE enum onto ONE element; nothing here is toggled by a component.
+
+   Structure (PRD/sparkle/ui-directions/rev4.html):
+
+       TERM │ BUILD │ EPICS │ CONCIERGE │ EPICS │ BUILD │ TERM
+
+   Build is ALWAYS adjacent to the concierge; the terminals sit at the outer edges. A PAIR is build
+   plus its terminal and is never split — one project, which is why the project tabs belong to the
+   pair and never sit above the concierge.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* The pair's own tab strip. `flex: 0 0 auto` so the tabs keep their height and the columns take the
+   rest — a pair is a column stack, and the strip is its head. */
+.pairtabs {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* THE MIRROR — the active tab hugs the CENTRE on both sides, so the strip reads inward toward the
+   concierge rather than left-to-right on a side where "left" is the outer edge. Straight from the
+   mock's `.pair[data-side="left"] .pairtabs`, hung off the `role="tablist"` ProjectTabs renders.
+
+   LIVE NOW, and the resolver was fixed in the same change, as the warning that used to sit here
+   demanded. The hazard it named is real and permanent: the drag resolver compares screen `x`
+   against tabs handed to it in ARRAY order, and reversing the flow makes those two disagree, so a
+   dragged tab lands in the mirror image of the slot the user aimed at. `ProjectTabsBar` now passes
+   `reversed={side === "left"}` down to `ProjectTabs` and into `resolveTabDrag`, which scans in
+   visual order and maps the slot back to an array position (components/tabDrag.ts). If you change
+   this rule, change that flag with it — they are one mechanism.
+
+   TWO BOXES TO MIRROR, NOT ONE. `ProjectTabs` split its bar into an outer `.concierge-tabbar`
+   (surface, the "+", the top-right cluster) and an inner `role="tablist"` that is the SCROLL
+   CONTAINER for the tabs — the label floor added by bead sparkle-z24dl makes tabs unshrinkable past
+   a readable name, so a crowded strip has to scroll rather than squeeze. Both boxes reverse: the
+   outer so the "+" and the cluster land on the outer edge as they always did, the inner so the
+   tabs themselves read inward. This used to be a single `> [role="tablist"]` rule; that selector
+   stopped matching the moment the tablist became a grandchild, which is a silent un-mirroring.
+   `ProjectTabs.mirror.test.tsx` reads these selectors OUT of this file and runs them against the
+   rendered markup, so a rename or a re-nesting on either side reds a test instead of quietly
+   un-mirroring one half of the window. */
+.ptabstrip[data-side="left"] > .concierge-tabbar,
+.ptabstrip[data-side="left"] .concierge-tabbar > [role="tablist"] {
+  flex-direction: row-reverse;
+}
+
+/* NO VERTICAL DIVIDING LINE INSIDE A PAIR. The founder was explicit: build and terminal are one
+   thing, and the seam exists only at the CONCIERGE boundary.
+   TARGETED BY NAME, NOT BY POSITION. This used `.paircols > :first-child` on the stated invariant
+   that first-child is always the build column, since `Pair` takes [build, terminal] on both sides
+   and mirrors by reversing the flex FLOW rather than the DOM. That invariant is false in one real
+   configuration: `AgentSidebar` renders TWO siblings when its overlay mode is on, and the empty
+   spacer comes FIRST — so for any user carrying that persisted preference the seam was painted on
+   an aria-hidden spacer while the floating column got none (roborev 54699). Overlay is a saved
+   setting, not an edge case, so this shipped wrong for whoever had it on.
+   `[data-testid="agent-sidebar-column"]` names the element instead. A position selector that
+   depends on another component's internal child order is a coupling that cannot be seen from
+   either file. */
+.paircols > [data-testid="agent-sidebar-column"] {
+  border-inline: none;
+}
+
+/* ── AND THE CONCIERGE-SIDE RULE IS GONE TOO. FOUNDER CALL, THIRD ASK. ────────────────────────
+   These two selectors used to paint `1px solid var(--c-hairline)` — the build column's edge
+   NEAREST the concierge (a left pair's build column sits to the concierge's left, so its RIGHT
+   edge faces it; a right pair's build column faces it with its LEFT edge). That rule, together
+   with the concierge's own `border-right` in Concierge/ConciergeColumn.tsx, was the vertical line
+   the founder reported three times.
+
+   IT IS REMOVED OUTRIGHT — in both themes, mounted or not — not merely suppressed while wired.
+   The earlier fix hid it only under `[data-wired]`, which left it standing in every unmounted
+   state; the founder's instruction the third time was explicitly to "remove those vertical lines
+   in both light and dark mode from the build columns where they are closest to the concierge".
+
+   WHY THIS DOESN'T LOSE THE BOUNDARY — AND WHAT ACTUALLY HOLDS IT. Mounted, the column floods to
+   the terminal plane and the boundary is MEANT to be continuous; that is the whole point of the
+   seam vanishing. Unmounted, it paints its own plane (`--c-concierge-surface-lifted`, +16.3% L* in
+   dark) and carries the lift shadow — and it is the SHADOW that separates it, not the plane. The
+   fill step measures 1.107:1 against the builder column, under the repo's own `EDGE_MIN_CONTRAST`
+   of 1.2, so this is NOT the "separate by fill" alternative from blueprintSpec's thesis however
+   much it may look like it. Do not delete the lift on the theory that the fill carries this now.
+   `theme/chromeContrast.test.ts` pins both halves.
+
+   `transparent`, NOT `none`, and not deleting the declaration: `* { box-sizing: border-box }` is
+   global and this column has an explicit width, so the border lives INSIDE that box. Dropping it
+   would widen the content box by 1px, shift the terminal, and re-break the active row's bleed
+   geometry — the exact "do NOT compensate with width + 1" trap documented on the seam element in
+   AgentSidebar.tsx. Keeping a transparent 1px border keeps every measurement identical. */
+.pair[data-side="right"] .paircols > [data-testid="agent-sidebar-column"] {
+  border-left: 1px solid transparent;
+}
+.pair[data-side="left"] .paircols > [data-testid="agent-sidebar-column"] {
+  border-right: 1px solid transparent;
+}
+
+/* WIRED: the seam between build and the concierge goes — one continuous circuit. Only on the pair
+   that actually holds the cable.
+
+   THIS IS ALSO HOW "ONE LIVE CIRCUIT" IS SAID. With pairs on both sides, patching left makes the
+   right pair recede — and receding is the ABSENCE of this treatment, not a treatment of its own.
+   The founder was explicit that the unwired side is NOT greyed out: it is still rendering and its
+   last-active row is still selected; it simply isn't plugged into you. So no `opacity` and no
+   `filter` may ever appear in a `[data-wired]` rule here. A desaturating filter over a live column
+   is the exact regression that was pulled out of the sidebar on 2026-07-27 (see Workspace.tsx's
+   `terminalCalm` note) — it makes a running agent look stopped.
+
+   NAMED, NOT POSITIONAL — for the same reason the border rules above are. These two used
+   `:first-child` on the same false invariant: `AgentSidebar` renders TWO siblings when its overlay
+   mode is on and the aria-hidden spacer comes FIRST, so for anyone carrying that persisted
+   preference the seam was removed from the spacer while the build column kept its border. Patching
+   in then looked like nothing happened. It was already wrong for the right pair; landing the left
+   one would have doubled it.
+
+   ── THE TWO `border-*-color: transparent` RULES THAT LIVED HERE ARE GONE, AND SO IS THEIR JOB ──
+   They existed to hide the concierge-side rule WHILE WIRED. That rule is now transparent in every
+   state (see the block above), so these had nothing left to suppress — a `[data-wired]` override
+   of a value that is already `transparent` is dead CSS that reads as though it were carrying the
+   feature. Deleting them is what makes the block above the single place this boundary is decided.
+
+   THE REST OF THE FLOOD IS UNAFFECTED. `data-wired` still drives the concierge's own plane and ink
+   (ConciergeColumn), the shell root's attribute, and `promptTarget` routing. This deletion is
+   ONLY about the 1px rule, which no longer depends on the cable at all. */
+
+/* Settings → Concierge tools: the per-row "Reset" and the pane's "Reset all to defaults" are text
+   LINKS, not buttons — no border, no fill, muted until hover. They are the undo for a decision, not
+   a fourth thing to decide, and drawing them in the same bordered box as Allow / Ask first / Never
+   both said otherwise and consumed the row width that made the option segment wrap.
+
+   The hover state lives here rather than in the component because the pane styles inline, and an
+   inline style cannot express `:hover`. The alternative — per-row React hover state across 62 rows
+   — is a re-render per mouse move to change one colour. */
+.settings-link-btn {
+  color: var(--c-muted);
+  text-decoration: none;
+}
+.settings-link-btn:hover:not(:disabled) {
+  color: var(--c-cream);
+  text-decoration: underline;
+}
+.settings-link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The nudge card's QUIET control (Mute). It is always in the DOM — tab-reachable, and read out by a
+   screen reader — and only its paint waits for hover or keyboard focus, so the card at rest is the
+   one line the founder specified while nothing was actually removed from the app.
+
+   Here rather than in the component for the reason the settings links above are: `NudgeCard` styles
+   inline, and an inline style cannot express `:hover` or `:focus-within`. Hover alone would not do:
+   a keyboard user never produces one, so the control would be focusable and invisible — worse than
+   either extreme. Both selectors, or neither.
+
+   `:focus-visible` on the control itself is the third case and is NOT redundant with the
+   `:focus-within` on the card: the two coincide today, but a future control outside this card's
+   subtree would lose its reveal, and a focus ring on a transparent button is a ring around nothing. */
+.nudge-card-quiet {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.nudge-card:hover .nudge-card-quiet,
+.nudge-card:focus-within .nudge-card-quiet,
+.nudge-card-quiet:focus-visible {
+  opacity: 1;
+}
+
+/* ── CLIP WITHOUT BECOMING A SCROLL CONTAINER ──────────────────────────────────────────────────
+   The build column's header band and its mini-toggle wrapper must CONTAIN their unshrinkable
+   chrome once the column is dragged toward its 50px floor: the ~80px Build/Plan segment and the
+   `nowrap` Reset button otherwise paint outside the column, and this band sits at BUILD_COLUMN_Z
+   above the terminal pane — so the spill does not merely look wrong, it swallows clicks aimed at
+   the PTY (measured in WebKit: without containment `Reset` takes clicks 5px past the column edge).
+
+   WHY NOT `overflow: hidden` ALONE. It clips, but it also makes the box a SCROLL CONTAINER: the
+   content stays programmatically scrollable and the UA scrolls it to reveal a sequentially-focused
+   descendant. Both boxes hold focusable content that is clipped in exactly the state this targets —
+   the measured case was a focusable control past the spacer at the far end (the since-removed
+   `PairCountControl`), the FIRST thing to overflow. Tab onto such a control in a narrow column and WebKit sets `scrollLeft`
+   to bring it into view, sliding the Build/Plan segment out of the header — with no scrollbar to
+   show it and nothing to reset it, leaving the header displaced until an unrelated relayout.
+   `overflow: clip` cannot do that; not being a scroll container is the entire reason it exists.
+
+   WHY NOT `clip` ALONE. It is WebKit 16+, and `tauri.conf.json` declares
+   `minimumSystemVersion: "11.0"` — on a Big Sur WKWebView below Safari 16 the declaration is
+   dropped and the pointer lockout returns silently.
+
+   So: `hidden` as the floor everyone honours, upgraded to `clip` wherever it is understood. This
+   lives in CSS rather than inline because `@supports` has no inline form. */
+.clip-no-scroll {
+  overflow: hidden;
+}
+@supports (overflow: clip) {
+  .clip-no-scroll {
+    overflow: clip;
+  }
+}

@@ -1,0 +1,351 @@
+[package]
+name = "revydrive"
+version = "0.154.0"
+edition = "2021"
+description = "REVYDrive desktop"
+license = "Apache-2.0"
+
+# Vendored fork of mac-notification-sys, pinned to the SAME 0.6.15 the `=`-pin below requires (so the
+# force_present.m category coupling is unchanged). The only delta from upstream is objc/notify.m: the
+# banner auto-dismiss watch (which does a SYNCHRONOUS `deliveredNotifications` XPC to usernoted) no
+# longer runs as a 0.5s NSTimer on the MAIN run loop — it runs on the caller's background thread. That
+# main-thread poll, kept alive indefinitely by every parked banner, was the #1 source of multi-second
+# UI jank under many parallel agents. See PRD/sparkle/notification-xpc-offthread.md and attention.rs.
+[patch.crates-io]
+mac-notification-sys = { path = "vendor/mac-notification-sys" }
+
+[lib]
+name = "revydrive_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+# Compiles objc/force_present.m (the foreground-notification category) on macOS.
+cc = "1"
+
+[dependencies]
+# macos-private-api: required for the transparent capture-window takeover (capture_window.rs);
+# paired with "macOSPrivateApi": true in tauri.conf.json. Other windows stay opaque.
+#
+# `default-features = false` + the explicit list below is Tauri's default feature set with ONE
+# member removed: `compression`. That default embeds the frontend brotli-compressed and
+# DECOMPRESSES it on EVERY asset fetch, with no cache — `tauri_utils::assets::EmbeddedAssets::get`
+# runs `brotli::BrotliDecompress` into a fresh `Vec` per call (see the `#[cfg(feature =
+# "compression")]` branch). Tauri's custom URL-scheme handler serves those fetches synchronously on
+# the MAIN thread (`WebURLSchemeHandlerCocoa::platformStartTask`), so a re-render storm that refetches
+# assets turns into per-request main-thread decompression stalls. With the feature off, `get()`
+# returns a zero-copy `Cow::Borrowed` slice and the compile-time codegen embeds the bytes raw — both
+# gated by this same feature, so embed and serve stay consistent. The only documented cost is a
+# larger binary (the frontend is JS/CSS only — sherpa-onnx is native, `public/` is ~12K of SVG). The
+# rest of the list is verbatim Tauri defaults (`wry`, `common-controls-v6`, `dynamic-acl`, `x11`,
+# `dbus`); `x11`/`dbus` gate Linux-only optional deps and are inert on macOS/Windows, kept for parity.
+# `asset_serving.rs` guards this against a dependency bump silently restoring the default.
+# `tray-icon` is NOT a Tauri default; it is added here for the Living Sparkle Overlay's menu-bar
+# presence (overlay_tray.rs, bead sparkle-uz87.9). Enabling the FEATURE only makes `TrayIconBuilder`
+# available to compile — it creates nothing on its own. Tray creation is gated at runtime and fails
+# CLOSED (see `overlay_tray::tray_gate_open`), so with the gate shut the shipped app puts no icon in
+# anyone's menu bar. `tauri.conf.json` deliberately does NOT set `app.trayIcon`, because that key
+# would create one at startup unconditionally and defeat the gate.
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6", "dynamic-acl", "x11", "dbus", "macos-private-api", "tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-deep-link = "2"
+# Secret storage for the desktop bearer token (macOS Keychain / Windows Credential Manager).
+# Declared per-target below in `[target.'cfg(...)'.dependencies]` because the backend feature
+# differs by OS; the `keyring::Entry` API is identical, so auth.rs / trial_remote.rs need no cfg.
+# Lets the webview reach the Chief API (api.storytell.ai) from Rust, bypassing the
+# webview's CSP and the API's lack of CORS — see chief.ts / bead .
+tauri-plugin-http = "2"
+# Auto-updater: poll a signed GitHub Releases manifest, download + install signed update
+# artifacts, and relaunch into the new build. Public-key verification is configured in
+# tauri.conf.json (plugins.updater.pubkey); see apps/desktop/UPDATER-SETUP.md.
+tauri-plugin-updater = "2"
+# Relaunch the app after an update is staged (used by the frontend updaterService).
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+# Editable TOML config file (config.rs): `toml` reads layers into typed structs; `toml_edit`
+# does comment/format-preserving writes so a hand-edited config survives in-app changes;
+# `notify` watches the global config.toml for live reload. See the editable-config design spec.
+toml = "0.8"
+toml_edit = "0.22"
+notify = "6"
+# preserve_order: keep the user's settings.local.json keys in their original order when we merge
+# hooks into it (default serde_json is BTreeMap-backed and would alphabetize them on every write).
+serde_json = { version = "1", features = ["preserve_order"] }
+# Local searchable history store (prompts + responses). bundled = vendored SQLite with FTS5
+# compiled in (full-text search); frontend supplies id + created_at, so no time/uuid crate.
+rusqlite = { version = "0.32", features = ["bundled"] }
+portable-pty = "0.8"
+base64 = "0.22"
+# PKCE + login-CSRF state for the desktop sign-in deep link (auth.rs, sparkle-kqg0): `rand` for the
+# high-entropy state/verifier, `sha2` for the S256 code_challenge, `subtle` for the constant-time
+# state compare. All already vendored transitively — declared here so auth.rs can use them directly.
+rand = "0.8"
+sha2 = "0.10"
+subtle = "2"
+sherpa-onnx = "1.13.3"
+cpal = "0.15"
+ureq = "2"
+# Publish-destination URL validation (publish_url.rs). Already in the tree transitively via tauri;
+# declared here because `[publish]` validation must match on the parsed `Host` enum rather than on
+# `host_str()`, which returns an IPv6 literal WITH brackets and so cannot be string-compared.
+url = "2"
+# Best-effort secret redaction of the log tail we attach to support tickets (support.rs). Already
+# in the tree transitively; declared here so support.rs can use it directly.
+regex = "1"
+# `ipc_trace.rs` registers our OWN `ipc:` URI-scheme protocol, shadowing Tauri's, and so has to
+# reproduce Tauri's `parse_invoke_request` byte for byte — including its content-type switch
+# (`mime`) and its percent-decode of the command out of the URL path (`percent-encoding`). Both are
+# already in the lock as Tauri's own dependencies; declared here so the copy can use them directly
+# rather than diverging from the original with hand-rolled string comparison.
+mime = "0.3"
+percent-encoding = "2"
+# Blocking WebSocket client for the Deepgram Nova-3 streaming STT path. rustls (not native-tls)
+# to reuse the rustls/webpki-roots already in the tree (via reqwest/tauri) — no new system-TLS dep.
+tungstenite = { version = "0.24", default-features = false, features = ["rustls-tls-webpki-roots", "handshake"] }
+bzip2 = "0.4"
+tar = "0.4"
+tauri-plugin-global-shortcut = "2"
+# Launch-at-login registration (bead sparkle-uz87.9). This is the OS half of the opt-in auto-launch
+# preference: on macOS the plugin writes a LaunchAgent, on Windows a Run-key entry. The plugin is
+# registered with `MacosLauncher::LaunchAgent` and, critically, with NO argv-time auto-enable — the
+# ONLY thing that ever registers the app is an explicit user opt-in flowing through
+# `overlay_auto_launch_set`, so installing the app never enrols anyone.
+tauri-plugin-autostart = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+# Headless VT emulator, so RUST can render a terminal screen (nudger.rs / nudge_gate.rs).
+#
+# WHY A TERMINAL EMULATOR IN THE BACKEND AT ALL. The deterministic nudger (sparkle-a94sr) must
+# decide whether a screen is safe to type into — a picker, a `[sudo] password for …:` prompt and a
+# `vim` buffer are only distinguishable AFTER the escape sequences have been applied, and the raw
+# byte stream is not a picture (in-place redraws, no newlines). Until now the app's only emulator
+# was xterm.js, in the WebView; but the nudger exists precisely to keep working when the WebView is
+# wedged and every model is returning 529, so a guard reachable only through the frontend is not a
+# guard. This parses the same bytes the PTY reader thread already decodes, in-process.
+#
+# `vt100` specifically because it gives the two things the gate needs and little else:
+# `screen().contents()` (the rendered grid, the analogue of xterm's snapshotScreen) and
+# `screen().alternate_screen()` (the DECSET 1049 flag that keeps full-screen apps safe). Pure Rust
+# on top of `vte`, no C dependency, no async runtime. A caret pin, not `=`: there is no cross-crate
+# ABI coupling here, so ordinary semver updates are welcome.
+vt100 = "0.16.2"
+
+# ── Platform-specific dependencies ──────────────────────────────────────────────────────────
+# macOS: native Keychain backend for `keyring`, plus mac-notification-sys for clickable
+# Notification Center banners (see attention.rs).
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+# Security.framework, for the ATTRIBUTES-ONLY keychain existence probe in account_usage.rs. `keyring`
+# only exposes a `get_password` — a `SecItemCopyMatching` WITH DATA, which is the ACL-gated call that
+# pops "Sparkle wants to access key …" and blocks the caller until a human answers (sparkle-dkxuf6).
+# Asking for kSecReturnAttributes with kSecReturnData UNSET answers "does this item exist" out of the
+# keychain index with no authorization check and no dialog, which is the whole point. This adds NO
+# new package: keyring's own apple-native backend already depends on exactly this version.
+security-framework = "3"
+# We use mac-notification-sys directly rather than tauri-plugin-notification because on desktop
+# the plugin discards click events — and we need the click to route to the specific worker that
+# asked. It returns the interaction (Click / ActionButton) so we can emit a focus-agent event.
+# PINNED (=0.6.15): the foreground-banner fix (objc/force_present.m) adds a category to this
+# crate's `NotificationCenterDelegate` and depends on it posting via NSUserNotification. A bump
+# that renames the class fails loud at link, but one that switches to UNUserNotificationCenter
+# would silently turn the category into a dead no-op — so bumps must be a deliberate, reviewed step.
+mac-notification-sys = "=0.6.15"
+
+# AVFoundation, for the microphone's TCC authorization status (see mic_permission.rs). Nothing
+# else can answer "did the user actually grant the mic?" — cpal/CoreAudio happily hand a DENIED
+# user a stream that delivers silence forever, which is the bug this dependency exists to detect.
+#
+# We take the generated objc2 bindings over hand-rolled `msg_send!` because they make the two
+# tricky bits compile-checked rather than trusted: `AVAuthorizationStatus` arrives as a real enum
+# (a raw `msg_send!` returns an NSInteger we'd be matching against hand-copied magic numbers, and
+# mixing up Restricted=1/Denied=2 silently inverts the remedy we show), and the async
+# `requestAccess` completion handler gets a typed `block2` block instead of a hand-built block
+# literal. `objc2` 0.6 is already in our tree via wry, so this adds no new toolchain surface.
+#
+# default-features = false is load-bearing: the crate defaults to ~168 features (all of
+# AVFoundation). We compile the two we touch — AVCaptureDevice for the status/request calls, and
+# AVMediaFormat for the AVMediaTypeAudio constant that selects the microphone rather than the
+# camera. `block2` is the completion-handler ABI; `objc2` is only for `runtime::Bool` in its
+# signature.
+#
+# Caret, NOT `=`-pinned like mac-notification-sys above — the two cases are not alike. That pin
+# exists because we compile an Objective-C category against that crate's own class, a real
+# cross-crate ABI coupling. There is no equivalent here: the `Bool`/`RcBlock` values we build are
+# only ever handed to objc2-av-foundation, which depends on `objc2`/`block2` itself and so shares
+# whichever version cargo resolves, by construction. We never pass an objc2 type to wry, so there
+# is no boundary between our tree and wry's to keep in sync. Cargo unifies semver-compatible
+# ranges, so wry's requirement and ours collapse to one objc2 (0.6.4) and one block2 (0.6.2) —
+# verified in Cargo.lock, which this change grew by exactly one package. `=`-pinning would be
+# actively worse: it breaks resolution the day objc2-av-foundation needs a 0.6.x we forbade
+# (roborev 37736).
+objc2 = "0.6"
+block2 = "0.6"
+
+# CoreAudio device enumeration + change notification (audio_devices.rs). Both crates are ALREADY in
+# the tree transitively via cpal — declared here so audio_devices.rs can use them directly, adding
+# zero packages to Cargo.lock.
+#
+# Needed because cpal cannot answer the two questions this fix depends on. It exposes devices by
+# NAME only (its `Device` keeps the `AudioDeviceID` private), so there is no way to ask it for a
+# device's stable `kAudioDevicePropertyDeviceUID` — and the numeric AudioDeviceID is NOT stable, it
+# is reassigned as HAL plug-ins load and unload, which is precisely the event we must survive.
+# cpal also has no device-change notification at all.
+#
+# Caret, not `=`-pinned: we call the stable C AudioObject API (Get/Add/RemovePropertyListener) and
+# a handful of FourCC selector constants, not a hand-written ABI coupling like the
+# mac-notification-sys category. Cargo unifies these with cpal's own requirement, so there is one
+# coreaudio-sys and one core-foundation-sys in the graph by construction.
+coreaudio-sys = "0.2"
+core-foundation-sys = "0.8"
+objc2-av-foundation = { version = "0.3", default-features = false, features = [
+    "std",
+    "block2",
+    "AVCaptureDevice",
+    "AVMediaFormat",
+] }
+
+# AppKit, for the project-folder picker (see folder_picker.rs). We present NSOpenPanel OURSELVES
+# rather than going through tauri-plugin-dialog, because that path took the app down in production:
+# `+[NSOpenPanel openPanel]` returned nil, objc2-app-kit's generated binding UNWRAPPED it and
+# panicked ("unexpected NULL returned from +[NSOpenPanel openPanel]"), and the plugin's blocking
+# wrapper then panicked a second time on the RecvError from the channel whose sender had just died.
+# Calling the selector directly lets us nil-CHECK instead of unwrapping, which is the whole fix.
+#
+# This adds NO new package: objc2-app-kit 0.3.2 is already in Cargo.lock via wry, and cargo unifies
+# the semver-compatible range to that same build. We are only turning on features.
+#
+# default-features = false with an explicit list, exactly like objc2-av-foundation above: the crate
+# defaults to the whole of AppKit. objc2 requires a feature per class in the inheritance chain, so
+# NSOpenPanel drags in its superclasses (NSSavePanel → NSPanel → NSWindow → NSResponder); NSApplication
+# is here for the NSModalResponse constants the run-modal result is compared against.
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std",
+    "NSApplication",
+    "NSOpenPanel",
+    "NSPanel",
+    "NSResponder",
+    "NSSavePanel",
+    "NSWindow",
+    # `drag_paths.rs` reads the named drag pasteboard to recover the file paths wry's macOS handler
+    # does not (it reads only the deprecated NSFilenamesPboardType). NSPasteboardItem is separate
+    # from NSPasteboard and is REQUIRED, not optional: a modern multi-file drag is one item per
+    # file, so without it a 5-photo drag would recover only the first.
+    "NSPasteboard",
+    "NSPasteboardItem",
+] }
+
+# Foundation, for the NSURL the panel hands back and the NSString we set the title from. Same
+# reasoning as above — already in the tree via wry, feature-pruned to what we touch.
+objc2-foundation = { version = "0.3", default-features = false, features = [
+    "std",
+    "NSArray",
+    # `drag_paths.rs` reads image BYTES off the drag pasteboard for a drag that carries no file URL
+    # at all (an image dragged out of Preview, Photos, or a browser) and writes them to a temp file,
+    # so the agent has a path to read. `dataForType:` hands back an NSData.
+    "NSData",
+    "NSString",
+    "NSURL",
+] }
+
+# Windows: native Credential Manager backend for `keyring`. Notifications are handled without an
+# extra crate in attention.rs (see the #[cfg(not(target_os = "macos"))] path).
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+# Linux: Freedesktop Secret Service (GNOME Keyring / KWallet) over D-Bus.
+# `sync-secret-service` persists secrets across reboots. `crypto-rust` uses pure-Rust crypto.
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+
+# Unix: raw kill(2) for signalling a whole process GROUP (negative pid) — used by
+# sparkle_improve.rs to take out a headless pass AND everything it spawned (git/gh/tests);
+# std's Child::kill only reaches the direct child.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+hound = "3.5"
+tempfile = "3"
+# The menu-accelerator parser, so `app_menu`'s "Release Input" key equivalent can be asserted to
+# actually parse. Tauri owns muda but does not re-export `Accelerator`, and an unparseable
+# accelerator is SILENT — the item still builds, just with no shortcut, which is precisely the state
+# in which nobody can reach the escape hatch. Already in the lock file as tauri's own dependency, so
+# this pulls in nothing new to compile; pinned to the same 0.19 line.
+muda = "0.19"
+# `tauri::test::mock_app`, so the nudger's tick loop can be driven end to end against a real
+# AppHandle. Without it `tick` is the one function in nudger.rs with no coverage at all — and it is
+# where the outcome-to-state wiring lives, which roborev 57738 flagged as deletable with every test
+# still green.
+#
+# `default-features = false` IS REQUIRED HERE TOO, and leaving it off is not a cosmetic slip.
+# Cargo unifies dev-dependency features into the crate whenever a TEST TARGET is built, so a
+# defaults-on entry here compiles `cargo test` against tauri WITH `compression` — the one default
+# member the production dependency above deliberately drops — while `cargo build` and the release
+# DMG compile it without. The test suite would then no longer exercise the feature set that ships,
+# and `generate_context!` would brotli-compress the whole embedded frontend on every test compile.
+# Unification still adds the production feature list from the entry above, so `mock_app` works.
+tauri = { version = "2", default-features = false, features = ["test"] }
+
+# ── DEV / TEST BUILD TIME (bead sparkle-i5a4a) ──────────────────────────────────────────────────
+# A cold `cargo test` for this crate is the single largest wall-clock tax any agent that touches
+# Rust here pays, and EVERY fresh agent worktree pays it once. The crate is ~248k lines of Rust
+# across 143 modules over 657 locked packages, and with cargo's stock dev profile the debug
+# `target/` reached 6.5 GB — DWARF, nearly all of it, most of it for dependencies nobody steps into.
+#
+# WHAT THESE THREE TABLES REACH. `cargo test` compiles the TEST TARGETS with `[profile.test]` and
+# every DEPENDENCY with `[profile.dev]`, and `test` inherits from `dev` — so tuning `dev` here
+# governs both halves without needing a `[profile.test]` of its own.
+#
+# WHAT THEY DO NOT CHANGE. Only the VOLUME of debug information. `opt-level`, `debug-assertions`,
+# `overflow-checks`, `panic` and `incremental` are all left at their defaults, so the same code is
+# compiled and the SAME tests run — locally and in ci.yml's `cargo check` + `cargo test` leg.
+# The release profile below reads none of this, so the shipped DMG is unaffected. (That
+# sentence deliberately does not spell the release section's header: `crash.rs`'s
+# `release_profile_keeps_symbols_for_backtraces` guard finds that section by scanning this
+# file, and an earlier mention in prose used to hand it the comment instead of the section.)
+#
+# WHY NOT `split-debuginfo`, which the usual advice reaches for first: macOS already defaults
+# dev/test to "unpacked", so it would be a no-op on the platform CI tests; and "unpacked" is
+# REJECTED by the MSVC target, which would break ci.yml's Windows `cargo check` gate. A per-target
+# override belongs in `.cargo/config.toml` — and that path is `.gitignore`d in this repo
+# (scripts/worktree-cargo-cache.sh owns it and writes a machine-local absolute path there), so
+# there is nowhere to put one that CI would ever read.
+[profile.dev]
+# Full DWARF for a crate this size is minutes of rustc and linker work on every build. Line tables
+# keep `file:line` in backtraces and in `RUST_BACKTRACE=1` test output; what is dropped is the
+# variable and type information only an interactive debugger consumes. Test failure locations are
+# untouched either way — `#[track_caller]` and `panic!`'s `Location` are compile-time constants
+# baked into the binary, not DWARF, so `assert_eq!` still names its own file and line.
+debug = "line-tables-only"
+
+# Dependencies carry NO debug information. `"*"` matches dependencies only and never this package,
+# so the line tables above survive for our own code. Symbol NAMES live in the symbol table rather
+# than in DWARF, so a backtrace crossing a dependency still names the function; it loses only the
+# file and line for that frame.
+[profile.dev.package."*"]
+debug = false
+
+# Build scripts and proc macros are compiled and then RUN at build time. Nothing ever reads their
+# debug information, and 657 packages' worth of `build.rs` and derive macros is not free to emit.
+[profile.dev.build-override]
+debug = false
+
+
+# Release tuning for a perf-sensitive native app. LTO + single codegen unit trade build time
+# for faster runtime on the git/audio/transcribe hot paths. Deliberately NOT panic="abort": the app
+# runs work on spawned threads (pty readers, audio, transcribe, bridge) and relies on unwind
+# isolation so one thread's panic doesn't abort the whole process.
+#
+# `strip = "debuginfo"`, NOT `strip = true`. DO NOT "optimize" this back. `true` strips the SYMBOL
+# TABLE as well, which made every frame of every shipped crash backtrace resolve to
+# `__mh_execute_header` — we were capturing, redacting, byte-capping and emailing backtraces that
+# carried exactly zero information, and the first two production crashes we ever received were
+# undiagnosable from their backtraces for precisely this reason. "debuginfo" still drops DWARF (so
+# the binary stays close to its stripped size) while keeping the symbol names `backtrace` needs.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "debuginfo"
+opt-level = 3

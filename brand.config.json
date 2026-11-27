@@ -1,0 +1,11 @@
+{
+  "productName": "REVYDrive",
+  "slug": "revydrive",
+  "bundleIdentifier": "ai.revytech.revydrive",
+  "urlScheme": "revydrive",
+  "envPrefix": "REVYDRIVE",
+  "projectDir": ".revydrive",
+  "npmScope": "@revydrive",
+  "repository": "https://github.com/revytechai/revydrive",
+  "org": "revytechai"
+}
