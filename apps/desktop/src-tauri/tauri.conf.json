@@ -40,6 +40,7 @@
   },
   "bundle": {
     "active": true,
+    "category": "DeveloperTool",
     "createUpdaterArtifacts": true,
     "targets": ["dmg", "app"],
     "resources": [
