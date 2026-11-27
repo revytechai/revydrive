@@ -62,6 +62,24 @@
       "hardenedRuntime": true,
       "entitlements": "entitlements.plist",
       "infoPlist": "Info.plist"
+    },
+    "linux": {
+      "deb": {
+        "section": "devel",
+        "priority": "optional",
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0t64 | libgtk-3-0",
+          "libayatana-appindicator3-1",
+          "libasound2t64 | libasound2",
+          "libxdo3",
+          "xdg-utils"
+        ],
+        "recommends": [
+          "gnome-keyring",
+          "git"
+        ]
+      }
     }
   }
 }
