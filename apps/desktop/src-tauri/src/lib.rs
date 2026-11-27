@@ -5,6 +5,7 @@ mod adversarial_review;
 mod agent_goal_record;
 mod agent_life;
 mod ai;
+pub mod openapi;
 /// The native menu bar. Carries "View → Hide/Show Helper", which is the guaranteed way back for a
 /// dismissed helper island — the menu bar is the one surface that cannot itself be hidden.
 mod app_menu;
@@ -1769,6 +1770,11 @@ pub fn run() {
             // The planner's model id, so the second-model advisor pass can resolve a DIFFERENT one
             // rather than hardcoding a copy of it (bead `sparkle-revqiv`).
             ai::planner_chat_model,
+            openapi::openapi_probe,
+            openapi::openapi_list_models,
+            openapi::openapi_chat,
+            openapi::openapi_get_config,
+            openapi::openapi_save_config,
             judge::judge_turn_followup,
             // OUT OF BAND: called AFTER an auto-send has already gone, purely to record what Haiku
             // would have graded the utterance. It never gates a send — see auto_send_tuner's header

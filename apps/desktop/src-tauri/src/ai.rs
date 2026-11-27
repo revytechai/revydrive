@@ -112,6 +112,33 @@ pub async fn anthropic_chat(
     // JS on return. (Naming the surviving symbols on purpose — this is the one comment explaining
     // why this caller opts out of the health mechanism, so it has to stay greppable from it.)
     tauri::async_runtime::spawn_blocking(move || {
+        // If an OpenAPI / LiteLLM / Ollama gateway is configured or reachable, prefer it
+        let openapi_cfg = crate::openapi::resolve_config(None, None, None);
+        if let Some(model) = openapi_cfg.default_model.as_deref().or(Some("default")) {
+            let mut messages = Vec::new();
+            if !system.trim().is_empty() {
+                messages.push(crate::openapi::ChatMessage {
+                    role: "system".into(),
+                    content: system.clone(),
+                });
+            }
+            messages.push(crate::openapi::ChatMessage {
+                role: "user".into(),
+                content: user.clone(),
+            });
+
+            if let Ok(reply) = crate::openapi::chat_completion(
+                &openapi_cfg.base_url,
+                openapi_cfg.api_key.as_deref(),
+                model,
+                &messages,
+                Some(max_tokens),
+                Some(0.7),
+            ) {
+                return Ok(reply);
+            }
+        }
+
         let mut req = chat_request(
             &system,
             &user,
