@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 752" width="752" height="752" role="img" aria-label="REVYDrive">
+  <defs>
+    <linearGradient id="revyMarkGrad" x1="100" y1="100" x2="650" y2="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="45%" stop-color="#0088FF"/>
+      <stop offset="100%" stop-color="#00529B"/>
+    </linearGradient>
+    <linearGradient id="revyAccent" x1="200" y1="150" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="40%" stop-color="#66F0FF" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0088FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- REVYDrive Cockpit Vector Mark -->
+  <g transform="translate(-136, -136)">
+    <!-- Main Upper Drive Bow -->
+    <path d="M 280 240 
+             L 570 240 
+             C 720 240, 790 320, 790 430 
+             C 790 535, 720 610, 570 610 
+             L 420 610 
+             L 420 780 
+             L 280 780 
+             Z 
+             M 420 370 
+             L 550 370 
+             C 620 370, 650 395, 650 430 
+             C 650 465, 620 490, 550 490 
+             L 420 490 
+             Z" 
+          fill="url(#revyMarkGrad)"/>
+
+    <!-- Supersonic Thrust Vector (Drive Leg) -->
+    <path d="M 530 540 
+             L 700 780 
+             L 860 780 
+             L 660 515 
+             C 620 525, 575 535, 530 540 
+             Z" 
+          fill="url(#revyMarkGrad)"/>
+
+    <!-- High-energy Core Accent -->
+    <path d="M 280 240 
+             L 550 240 
+             C 670 240, 730 290, 730 365 
+             C 690 305, 590 295, 490 295 
+             L 340 295 
+             L 340 740 
+             L 280 780 
+             Z" 
+          fill="url(#revyAccent)"/>
+
+    <!-- HUD Thrust Chevron -->
+    <polygon points="700,430 760,430 800,470 760,510 700,510 740,470" fill="#00E5FF"/>
+  </g>
+</svg>

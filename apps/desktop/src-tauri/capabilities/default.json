@@ -42,7 +42,10 @@
           "url": "https://api.storytell.ai/*"
         },
         {
-          "url": "https://sparkle.ai/api/*"
+          "url": "https://revytech.ai/*"
+        },
+        {
+          "url": "https://api.github.com/repos/revytechai/revydrive/*"
         },
         {
           "url": "https://mcp.storytell.ai/*"

@@ -72,7 +72,7 @@ export function SparkleWordmark({
   return (
     <span
       role="img"
-      aria-label="Sparkle"
+      aria-label="REVYDrive"
       style={{
         display: "block",
         height,

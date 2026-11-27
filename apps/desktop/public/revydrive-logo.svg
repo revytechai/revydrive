@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 188" width="850" height="188" fill="none" role="img" aria-label="REVYDrive">
+  <defs>
+    <!-- REVYTECH Cyan-Blue Gradient -->
+    <linearGradient id="revyLogoGrad" x1="0" y1="0" x2="520" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="60%" stop-color="#0088FF"/>
+      <stop offset="100%" stop-color="#00529B"/>
+    </linearGradient>
+
+    <!-- Chrome / White-Silver Gradient for DRIVE -->
+    <linearGradient id="driveTextGrad" x1="520" y1="0" x2="850" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D0E2FF"/>
+    </linearGradient>
+
+    <!-- Subtle Drop Shadow -->
+    <filter id="logoShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#00D4FF" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Left Icon Glyph: Mini Cockpit Drive Vector (64x64 scaled) -->
+  <g transform="translate(16, 26) scale(0.18)" filter="url(#logoShadow)">
+    <path d="M 120 100 L 410 100 C 560 100, 630 180, 630 290 C 630 395, 560 470, 410 470 L 260 470 L 260 640 L 120 640 Z M 260 230 L 390 230 C 460 230, 490 255, 490 290 C 490 325, 460 350, 390 350 L 260 350 Z" fill="url(#revyLogoGrad)"/>
+    <path d="M 370 400 L 540 640 L 700 640 L 500 375 C 460 385, 415 395, 370 400 Z" fill="url(#revyLogoGrad)"/>
+    <polygon points="540,290 600,290 640,330 600,370 540,370 580,330" fill="#00E5FF"/>
+  </g>
+
+  <!-- Typography: REVY in Bold Cyan-Blue Gradient -->
+  <text x="160" y="132" font-family="'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="114" letter-spacing="-2" fill="url(#revyLogoGrad)">REVY</text>
+
+  <!-- Typography: DRIVE in Crisp Electric White -->
+  <text x="475" y="132" font-family="'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="500" font-size="114" letter-spacing="1" fill="url(#driveTextGrad)">Drive</text>
+
+  <!-- Technical Telemetry Accent Line -->
+  <rect x="160" y="152" width="670" height="4" rx="2" fill="url(#revyLogoGrad)" opacity="0.6"/>
+  <circle cx="830" cy="154" r="5" fill="#00E5FF"/>
+</svg>

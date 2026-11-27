@@ -33,12 +33,12 @@ export function SparkleLogoLink({
 }) {
   return (
     <a
-      href="https://sparkle.ai"
-      title="Open sparkle.ai"
+      href="https://github.com/revytechai/revydrive"
+      title="REVYDrive"
       onClick={(e) => {
         e.preventDefault();
-        openUrl("https://sparkle.ai").catch((err) =>
-          console.error("Failed to open sparkle.ai:", err),
+        openUrl("https://github.com/revytechai/revydrive").catch((err) =>
+          console.error("Failed to open REVYDrive:", err),
         );
       }}
       style={{ display: "inline-flex", cursor: "pointer" }}

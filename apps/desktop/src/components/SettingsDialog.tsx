@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ComponentType } from "react";
-import { FiZap, FiBell, FiCreditCard, FiEye, FiCpu, FiUsers, FiSliders, FiX, FiCommand, FiSmartphone, FiMic, FiTool, FiSearch, FiCheckCircle, FiCloud, FiLock, FiTrendingUp, FiShield, FiMessageSquare, FiMessageCircle, FiBookOpen, FiSend } from "react-icons/fi";
+import { FiZap, FiBell, FiCreditCard, FiServer, FiEye, FiCpu, FiUsers, FiSliders, FiX, FiCommand, FiSmartphone, FiMic, FiTool, FiSearch, FiCheckCircle, FiCloud, FiLock, FiTrendingUp, FiShield, FiMessageSquare, FiMessageCircle, FiBookOpen, FiSend } from "react-icons/fi";
 import { C, MODAL_SHADOW, ROW_ACTIVE_BUBBLE, SCRIM } from "../theme/colors";
 import { FONT_MONO, FONT_UI, LABEL, RADIUS, TYPE, WEIGHT } from "../theme/scale";
 import { openSignIn, signOut } from "../services/sparkleApi";
@@ -91,7 +91,7 @@ export const TOOLS_CATEGORY = {
 const CATEGORIES: Category[] = [
   { id: "ai", label: "AI features", Icon: FiZap, blurb: "Each feature degrades to a non-AI baseline when off.", keywords: ["composer dictation deepgram voice auto-rename suggested actions"] },
   { id: "tools", ...TOOLS_CATEGORY, Icon: FiTool, blurb: "The opinionated stack that powers Sparkle — toggle what you use." },
-  { id: "credits", label: "Credits", Icon: FiCreditCard, blurb: "Your AI credit balance, top-ups, and usage.", keywords: ["balance top-up billing payment"] },
+  { id: "credits", label: "AI Gateways", Icon: FiServer, blurb: "Configured model gateways and provider endpoints.", keywords: ["gateways providers models litellm ollama endpoints"] },
   { id: "spend", label: "History & Spend", Icon: FiTrendingUp, blurb: "Token usage and estimated cost, read locally from your Claude Code transcripts.", keywords: ["tokens spend cost usage analytics history transcripts money dollars burn rate cache model project session"] },
   { id: "notifications", label: "Notifications", Icon: FiBell, blurb: "Which agent transitions raise a desktop banner.", keywords: ["banner alerts desktop"] },
   { id: "appearance", label: "Appearance", Icon: FiEye, blurb: "Theme, where the concierge sits, text size, window layout across displays, and how agents are ordered.", keywords: ["theme dark light layout concierge left right center middle columns sides pair mirror text size zoom agent order window span displays monitors multi-monitor fullscreen wide"] },

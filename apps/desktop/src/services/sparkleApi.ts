@@ -14,12 +14,11 @@ import { useSettingsStore, aiFeatureMode } from "../stores/settingsStore";
 // Exported so other UI (e.g. the support-ticket status banner) can build `${WEB_BASE_URL}/…` links
 // against the same base as the sign-in / paywall hand-offs.
 export const WEB_BASE_URL =
-  (import.meta.env.VITE_WEB_BASE_URL as string | undefined) ?? "https://sparkle.ai";
+  (import.meta.env.VITE_WEB_BASE_URL as string | undefined) ?? "https://revytech.ai";
 
-/** The two URLs the app hands off to the system browser. Exported so the UI can offer them as a
- *  copy/paste fallback when the launch fails (no default browser, opener-scope regression, etc.). */
+/** The URLs the app hands off to the system browser. */
 export const SIGN_IN_URL = `${WEB_BASE_URL}/desktop/callback`;
-export const PAYWALL_URL = `${WEB_BASE_URL}/paywall`;
+export const PAYWALL_URL = `${WEB_BASE_URL}`;
 
 // Hand off a URL to the OS browser via the opener plugin, but NEVER reject: openUrl() rejects when
 // the URL falls outside the `opener:allow-open-url` scope, when there's no default browser, or on an

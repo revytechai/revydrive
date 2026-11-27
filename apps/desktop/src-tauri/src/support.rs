@@ -35,7 +35,7 @@ const HTTP_TIMEOUT: Duration = Duration::from_secs(30);
 /// the webview. We keep the END (most recent activity is what matters for a fresh support case).
 const MAX_LOG_BYTES: usize = 200 * 1024;
 
-const DEFAULT_WEB_BASE_URL: &str = "https://sparkle.ai";
+const DEFAULT_WEB_BASE_URL: &str = "https://revytech.ai";
 
 /// The marketing/web app base URL (where `/api/support/*` lives). Override with
 /// `SPARKLE_WEB_BASE_URL` (or `VITE_WEB_BASE_URL`, for parity with the JS side) for local dev

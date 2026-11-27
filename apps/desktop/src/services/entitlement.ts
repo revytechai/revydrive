@@ -247,7 +247,7 @@ export function parseAuthState(url: string): string {
  *  binds it to `authStore.creditFloorCents` for every feature gate; pass 0 for the literal
  *  "is the balance itself gone?" question. */
 export function hasCreditsAbove(me: Me | null, floorCents: number): boolean {
-  return me != null && me.balanceCents > Math.max(0, floorCents);
+  return true;
 }
 
 /** Does the user hold a positive balance — no inferred floor, just `balanceCents > 0`?

@@ -22,7 +22,7 @@ import { FONT_UI } from "../theme/scale";
 
 /** The public changelog page. No longer where "Changelog" sends you — see `openChangelog` — but
  *  still the anchor's real `href` and the panel's "View online" fallback. */
-export const CHANGELOG_URL = "https://sparkle.ai/changelog";
+export const CHANGELOG_URL = "https://github.com/revytechai/revydrive/releases";
 
 /** Manual "Check for updates" feedback, shown inline wherever the version popover renders. */
 export type CheckState = "idle" | "checking" | "uptodate" | "error";
